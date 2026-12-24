@@ -37,23 +37,9 @@ window.shareText={ru:'Поделиться в Telegram ✈️', sr:'Podeli u Tel
 shareBtn.textContent=window.shareText[lang]||'Share';
 save.onclick=()=>{
     const dataUrl=c.toDataURL('image/png');
-    if(window.Telegram && window.Telegram.WebApp) {
-        const w = window.open();
-        if(w) {
-            w.document.write('<p style="font-family:sans-serif;text-align:center;color:#333;padding:10px;">Нажмите и удерживайте картинку для сохранения (или кликните правой кнопкой мыши)</p><img src="'+dataUrl+'" style="width:100%;max-width:500px;display:block;margin:auto;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);"/>');
-        } else {
-            const a=document.createElement('a');
-            a.download='winter-card.png';
-            a.href=dataUrl;
-            a.click();
-        }
-    } else {
-        const a=document.createElement('a');
-        a.download='winter-card.png';
-        a.href=dataUrl;
-        a.click();
-    }
-    $('note').textContent=dict[lang][12];
+    // For Telegram WebApp and standard browsers, show direct instruction to right-click/hold image
+    $('note').innerHTML = '<b>Готово!</b> Нажмите правой кнопкой мыши (или удерживайте) на картинку открытки выше и выберите <b>«Сохранить как...»</b>';
+    $('note').style.color = '#16483f';
     shareBtn.style.display='block';
 };
 shareBtn.onclick=()=>{
