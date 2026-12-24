@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f4f2e9;color:#143e39;font:16px/1.45 'Segoe UI',Arial,sans-serif}header,main{max-width:1050px;margin:auto;width:92%}header,.langs,.row{display:flex;align-items:center;justify-content:space-between;gap:6px}header{padding:22px 0;border-bottom:1px solid #c2ccc3}strong{font: bold 24px Georgia,serif}strong:before{content:'✷';color:#b9462c;margin-right:10px}main{display:grid;grid-template-columns:1.15fr 1fr;gap:7%;align-items:center;padding:38px 0}figure{margin:0;padding:12px;background:white;box-shadow:0 10px 26px #132c2520;max-width:495px}canvas{width:100%;height:auto;display:block}small,output,#note{font-size:14px;color:#47655d}h1{font:normal clamp(32px,3.6vw,49px)/1.12 Georgia,serif;letter-spacing:-1px;margin:0 0 24px}button,input{color:inherit;background:transparent;border:1px solid #a2b5ab;min-height:45px;border-radius:7px;font:inherit;padding:10px;cursor:pointer}input{width:100%;background:#fffef8;cursor:text;padding:12px}button:hover{border-color:#134a42}button[aria-pressed=true],#save{background:#16483f;color:white;border-color:#16483f}button:focus-visible,input:focus-visible{outline:3px solid #ba5b32;outline-offset:2px}.langs button{font-size:14px;padding:6px 11px;min-width:44px}.styles{display:flex;gap:6px;flex-wrap:wrap}.styles button{flex:auto;font-weight:600;font-size:15px}.row,label{font-weight:600;margin:18px 0 7px;display:block}.row{display:flex}output{font-weight:normal}#save{margin-top:22px;width:100%;min-height:54px;font-weight:bold;font-size:17px}#save:hover{background:#0d322c}#save:disabled{opacity:.45;cursor:not-allowed}#note{min-height:22px;margin-top:9px}
 @media(max-width:740px){header{padding:10px 0}strong{font-size:18px}strong:before{margin-right:4px}.langs{gap:4px}.langs button{padding:4px 6px}main{display:block;padding:16px 0 26px}figure{width:min(100%,35vh);padding:6px;margin:auto}section{max-width:490px;margin:18px auto 0}h1{font-size:26px;margin-bottom:10px}.row,label{margin:11px 0 5px}.styles button{font-size:14px;padding:6px}#save{margin-top:14px}}@media(max-width:360px){header{flex-wrap:wrap}strong{font-size:16px}}
 </style></head><body><header><strong id="brand">Зимняя почта</strong><div class="langs"><button data-lang="ru">RU</button><button data-lang="sr">SR</button><button data-lang="cy">Ћир</button><button data-lang="en">EN</button></div></header>
-<main><figure><canvas id="card" width="1080" height="1350" role="img" aria-label="Открытка"></canvas></figure><section><h1 id="title"></h1><div class="styles"><button data-style="north"></button><button data-style="retro"></button><button data-style="balkan"></button></div><div class="row"><label style="margin:0" id="greet" for="line"></label><output id="count"></output></div><input id="line" maxlength="48" autocomplete="off"><label id="sign" for="sig"></label><input id="sig" maxlength="75" autocomplete="off"><button id="save"></button><div id="note" role="status"></div></section></main>
+<main><figure><canvas id="card" width="1080" height="1350" role="img" aria-label="Открытка"></canvas></figure><section><h1 id="title"></h1><div class="styles"><button data-style="north"></button><button data-style="retro"></button><button data-style="balkan"></button></div><div class="row"><label style="margin:0" id="greet" for="line"></label><output id="count"></output></div><input id="line" maxlength="48" autocomplete="off"><label id="sign" for="sig"></label><input id="sig" maxlength="75" autocomplete="off"><button id="save"></button><button id="share" style="margin-top:10px;width:100%;min-height:45px;font-weight:bold;display:none;"></button><div id="note" role="status"></div></section></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), c=$('card'),g=c.getContext('2d'),line=$('line'),sig=$('sig'),save=$('save');
@@ -32,5 +32,25 @@ function draw(){if(last!==style){seed=80;({north,retro,balkan})[style]();for(let
  const msg=line.value.trim();let size=89,lines=[];for(;size>=30;size--){g.font='italic '+size+'px Georgia,serif';lines=[''];for(const word of msg.split(/\s+/)){let n=lines.length-1,t=(lines[n]+' '+word).trim();if(lines[n]&&g.measureText(t).width>914)lines.push(word);else lines[n]=t}if(lines.length<=2&&lines.every(t=>g.measureText(t).width<=914))break}
  if(size<30){lines=[Array.from(msg).slice(0,24).join(''),Array.from(msg).slice(24).join('')];g.font='italic 36px Georgia,serif';size=36}lines.forEach((t,i)=>g.fillText(t,540,242+(i-(lines.length-1)/2)*size*1.12,914));g.font='54px Georgia,serif';g.fillText(sig.value.trim(),540,360,880);$('count').textContent=line.value.length+' / 48';save.disabled=!msg;$('note').textContent=dict[lang][msg?10:11];c.setAttribute('aria-label',msg+' '+sig.value)}
 function translate(code){const was=line.value;const preset=!was||was===dict[lang][9];lang=code;let a=dict[lang];document.documentElement.lang=code==='cy'?'sr-Cyrl':code==='sr'?'sr-Latn':code==='en'?'en':'ru';document.title=a[0];['brand','title','greet','sign','save'].forEach((id,i)=>$(id).textContent=a[[0,1,5,6,8][i]]);sig.placeholder=a[7];if(preset)line.value=a[9];document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));document.querySelectorAll('[data-style]').forEach((b,i)=>{b.textContent=a[i+2];b.setAttribute('aria-pressed',b.dataset.style===style)});draw()}
-document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{style=b.dataset.style;document.querySelectorAll('[data-style]').forEach(el=>el.setAttribute('aria-pressed',el===b));draw()});document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>translate(b.dataset.lang));line.oninput=sig.oninput=draw;save.onclick=()=>{const a=document.createElement('a');a.download='winter-'+style+'-'+lang+'.png';a.href=c.toDataURL('image/png');a.click();$('note').textContent=dict[lang][12]};translate('ru');
+document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{style=b.dataset.style;document.querySelectorAll('[data-style]').forEach(el=>el.setAttribute('aria-pressed',el===b));draw()});document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>translate(b.dataset.lang));line.oninput=sig.oninput=draw;const shareBtn=$('share');
+window.shareText={ru:'Поделиться в Telegram ✈️', sr:'Podeli u Telegram ✈️', cy:'Подели се у Телеграм ✈️', en:'Share in Telegram ✈️'};
+shareBtn.textContent=window.shareText[lang]||'Share';
+save.onclick=()=>{
+    const a=document.createElement('a');
+    a.download='winter-'+style+'-'+lang+'.png';
+    a.href=c.toDataURL('image/png');
+    a.click();
+    $('note').textContent=dict[lang][12];
+    shareBtn.style.display='block';
+};
+shareBtn.onclick=()=>{
+    const text=encodeURIComponent('🎄 Поздравляю с Новым годом! Создай свою открытку в боте @ZimaCard_bot');
+    const url='https://t.me/share/url?url='+encodeURIComponent('https://t.me/ZimaCard_bot')+'&text='+text;
+    if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
+        window.Telegram.WebApp.openTelegramLink(url);
+    } else {
+        window.open(url, '_blank');
+    }
+};
+translate('ru');
 </script></body></html>
