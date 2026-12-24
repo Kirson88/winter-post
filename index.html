@@ -36,10 +36,23 @@ document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{style=b.data
 window.shareText={ru:'Поделиться в Telegram ✈️', sr:'Podeli u Telegram ✈️', cy:'Подели се у Телеграм ✈️', en:'Share in Telegram ✈️'};
 shareBtn.textContent=window.shareText[lang]||'Share';
 save.onclick=()=>{
-    const a=document.createElement('a');
-    a.download='winter-'+style+'-'+lang+'.png';
-    a.href=c.toDataURL('image/png');
-    a.click();
+    const dataUrl=c.toDataURL('image/png');
+    if(window.Telegram && window.Telegram.WebApp) {
+        const w = window.open();
+        if(w) {
+            w.document.write('<p style="font-family:sans-serif;text-align:center;color:#333;padding:10px;">Нажмите и удерживайте картинку для сохранения (или кликните правой кнопкой мыши)</p><img src="'+dataUrl+'" style="width:100%;max-width:500px;display:block;margin:auto;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);"/>');
+        } else {
+            const a=document.createElement('a');
+            a.download='winter-card.png';
+            a.href=dataUrl;
+            a.click();
+        }
+    } else {
+        const a=document.createElement('a');
+        a.download='winter-card.png';
+        a.href=dataUrl;
+        a.click();
+    }
     $('note').textContent=dict[lang][12];
     shareBtn.style.display='block';
 };
